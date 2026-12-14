@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>From Bits to Silicon • Zijun Jiang</title>
+<meta name="description" content="Explore Zijun Jiang’s research on low-bit neural networks, RISC-V SIMD and hardware-aware optimization through interactive experiments.">
+<style>*{box-sizing:border-box}
+:root{--ink:#101d33;--blue:#164fe2;--muted:#4b5d74;--line:#d9e1eb;--pale:#eff5ff;--mono:'SFMono-Regular',Consolas,monospace;--serif:Georgia,'Times New Roman',serif;scroll-behavior:smooth;scroll-padding-top:74px}
+body{margin:0;font:16px/1.55 Inter,'Segoe UI',Arial,sans-serif;color:var(--ink);background:#fcfdff}
+a{color:inherit;text-decoration:none}
+a:hover,.link:hover{color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+button,select{cursor:pointer;font:inherit;font-size:.9rem;border:1px solid var(--line);color:var(--ink);background:white;border-radius:6px;padding:8px 14px}
+select{appearance:none;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='12'%3E%3Cpath d='M3 4l5 5 5-5' fill='none' stroke='%23334155' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center;padding-right:34px}
+button:hover{background:var(--pale)}
+:focus-visible{outline:3px solid #ff942e;outline-offset:3px}
+.skip{position:absolute;top:-100px}.skip:focus{top:10px;left:20px;background:white;z-index:10}
+.wrap{width:min(1160px,88%);margin:auto}
+header{border-bottom:1px solid var(--line);background:#fff}
+.head,.head nav,.brand,.gh,.cta,.chapters a,.chapters .wrap,.toolbar,.actions,footer,.samples,.legend{display:flex;align-items:center}
+.head,footer,.toolbar,.chapters .wrap{justify-content:space-between}
+.head{height:78px}
+.brand{font-weight:650;font-size:1.33rem;gap:13px;letter-spacing:-.045em}
+.logo{width:30px;height:25px;background:repeating-linear-gradient(90deg,var(--blue) 0 7px,transparent 7px 11px);transform:skew(-22deg);margin-left:4px}
+.head nav{gap:38px;font-size:.97rem;font-weight:500}
+.head nav a:first-child,.eyebrow,i,.source a,.link,.papers span{color:var(--blue)}
+.gh{gap:8px;border-left:1px solid var(--line);padding-left:30px}
+.intro{overflow:hidden;background:radial-gradient(ellipse 42% 70% at 72% 56%,#edf4ff,transparent),linear-gradient(105deg,#fff,#f8fbff)}
+.hero{display:grid;grid-template-columns:45% 55%;align-items:center;padding-block:clamp(36px,4.4vw,76px);min-height:min(650px,46vw)}
+.lead{position:relative;z-index:1}
+.eyebrow{font:600 .8rem/1.4 var(--mono);text-transform:uppercase;letter-spacing:.12em;display:flex;align-items:center;gap:12px}
+.eyebrow:before{content:'';width:32px;height:2px;background:currentColor}
+h1,h2,h3,p{margin:0}
+h1,h2{font:400 1rem/1 var(--serif);letter-spacing:-.05em}
+h1{font-size:clamp(4.1rem,7.9vw,7.5rem);line-height:.96;margin:25px 0 26px}
+i{font-weight:400}
+p{color:var(--muted);font-size:1.06rem;line-height:1.68}
+.lead p{font-size:clamp(1.08rem,1.37vw,1.28rem);max-width:432px;line-height:1.57}
+.cta,.blue{background:var(--blue);color:white;border:0}
+.cta{display:inline-flex;margin-top:30px;gap:10px;padding:14px 23px;border-radius:7px;font-size:1rem;font-weight:550;box-shadow:0 3px 8px #134cca19}
+.cta:hover,.blue:hover{background:#103fae;color:white;text-decoration:none}
+#chip{position:relative;margin:-2% -4% -2% -3%}
+#chip:before{content:'';position:absolute;inset:-16%;mask-image:radial-gradient(ellipse,#000 15%,transparent 71%);background-image:radial-gradient(#bbceee 1px,transparent 1px);background-size:19px 19px}
+#model{width:100%;height:auto;aspect-ratio:4/3;display:block;position:relative;touch-action:pan-y;cursor:grab;user-select:none}
+#model.grabbing{cursor:grabbing!important}
+.model-tools{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;margin:0 7% 0 0}
+.model-tools button,.hint{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:.9rem;font-weight:500;line-height:1.3;min-height:38px}
+.model-tools button{padding:8px 11px;background:#ffffffbf;border-color:#cedbf0}
+.model-tools button:hover,.model-tools [aria-pressed=true]{color:var(--blue);border-color:#568ee6;background:var(--pale)}
+.hint{color:var(--muted);margin-right:12px}
+.model-tools svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#motion svg{stroke-width:2.6}
+@media(max-width:1000px){.hint svg{display:none}.model-tools{margin:0}.hint{margin-right:4px}.model-tools button{padding:8px}}
+@media(max-width:420px){.model-tools button,.hint{font-size:.82rem}.model-tools button{min-height:41px}.model-tools{gap:4px;flex-wrap:wrap}}
+.chapters{position:sticky;top:0;background:#fffffff7;border-block:1px solid var(--line);z-index:3;overflow:auto;scrollbar-width:none}
+.chapters .wrap{gap:18px}
+.chapters a{justify-content:center;gap:11px;white-space:nowrap;padding:22px 0 19px;border-bottom:3px solid transparent;color:#46556c;font-weight:550;min-width:12%;font-size:1rem}
+.chapters a:hover,.chapters a[aria-current]{color:var(--blue);border-color:currentColor;text-decoration:none}
+.chapters svg{width:21px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.65}
+.story{display:grid;grid-template-columns:38% 55%;gap:7%;align-items:start;padding:96px 0;border-bottom:1px solid var(--line)}
+.copy{padding-top:10px}
+h2{font-size:clamp(2.55rem,4vw,3.7rem);line-height:1.06;margin:21px 0 24px}
+.copy p+p{margin-top:14px}
+.source,.foot{font-size:.9rem;color:var(--muted);line-height:1.55}
+.source{margin-top:25px}
+.lab{background:#fff;border-radius:14px;border:1px solid var(--line);padding:clamp(18px,2.2vw,32px);box-shadow:0 8px 32px #15294806;min-width:0}
+h3{font-size:1.125rem;font-weight:600;letter-spacing:-.025em}
+.toolbar,.actions{gap:12px;flex-wrap:wrap}
+.toolbar+.toolbar,#network .toolbar,#kernel .toolbar{margin-top:22px}
+.choices{display:flex;flex-wrap:wrap;background:#f1f4f9;padding:4px;border-radius:8px;gap:2px}
+.choices button{border:0;background:transparent;color:var(--muted);font-weight:550;padding:7px 12px;line-height:1.4}
+.choices button:hover{color:var(--blue)}
+.choices [aria-pressed=true]{background:white;color:var(--blue);box-shadow:0 1px 4px #1d386e22}
+.foot{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+.matrixlab{display:grid;grid-template-columns:1.12fr 1fr;gap:7%;align-items:center;margin-top:26px}
+#matrix{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+#matrix button{aspect-ratio:1;padding:0;border:0;border-radius:3px;transition:background .2s}
+#matrix button:hover,#matrix button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px;z-index:1}
+.stats span,#budget,.legend{font-size:.9rem;color:var(--muted)}
+.stats strong{display:block;font:400 clamp(1.6rem,2.5vw,2.2rem)/1.25 var(--serif);margin:4px 0}
+.track{background:var(--pale);height:7px;border-radius:3px;margin:12px 0 20px}
+.track b{display:block;border-radius:3px;background:var(--blue);height:100%;transition:width .3s}
+code,output,#netchart small,.papers span{font-family:var(--mono);font-variant-numeric:tabular-nums}
+#inspect{font-size:.9rem;display:block;color:var(--blue);margin-top:15px}
+.link{background:transparent;border:0;padding:5px}
+#buffer{display:flex;gap:3px;margin:22px 0 15px}
+#buffer b{flex:1;height:10px;border-radius:2px;background:#d9e2f1}
+#buffer b.active{background:var(--blue)}
+#buffer b.done{background:#54857c}
+#lanes{display:grid;gap:5px;text-align:center;align-items:center;font:1rem var(--mono)}
+#lanes span,#lanes button{border-radius:5px;padding:10px 0;background:#f2f5fa;min-width:0}
+#lanes button{background:#edf4ff;color:var(--blue);border:1px solid #bed4fe;font:inherit}
+#lanes button:hover{background:#d6e7ff}
+#lanes small{text-align:left;font: .9rem 'Segoe UI',sans-serif;color:var(--muted)}
+#lanes .product{background:#fff2e6;color:#a84409}
+#tree{display:grid;grid-template-columns:58px 1fr;align-items:center;font:1rem var(--mono)}
+#tree svg{width:100%;display:block;overflow:visible;font-size:18px}
+.treeName{font:.87rem/1.3 'Segoe UI',sans-serif;color:var(--muted);max-width:47px}
+#tree path{stroke-width:2;stroke-linejoin:round}
+.pulse{stroke:#3276ea;stroke-dasharray:1;stroke-dashoffset:0}
+@keyframes carry{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes result{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) .pulse{animation:carry .22s ease-out var(--lag) backwards}
+ body:not(.still) .node{animation:result .24s ease-out var(--lag) backwards}
+}
+body.still *{animation:none!important;transition:none!important}
+@media(max-width:530px){#tree{grid-template-columns:42px 1fr}.treeName{font-size:.77rem}#tree svg{font-size:27px}}
+.actions{margin-top:22px}
+.actions output{margin-left:auto}
+.legend{gap:19px;margin:18px 0}
+.legend span:before{content:'';display:inline-block;width:10px;height:10px;margin-right:7px;background:var(--blue);border-radius:2px}
+.legend span+span:before{background:#ed8b49}
+#bars{display:flex;gap:4px;margin-bottom:18px}
+#bars button{flex:1;padding:3px 0;border-color:transparent;display:flex;align-items:center;flex-direction:column;gap:4px}
+#bars [aria-pressed=true]{background:var(--pale);border-color:#bed4fe}
+#bars b{position:relative;display:flex;align-items:end;height:116px;width:70%;gap:3px}
+#bars i{background:var(--blue);flex:1;border-radius:3px 3px 0 0;position:relative;transition:height .24s}
+#bars i+i{background:#ed8b49}
+#bars i:before{content:attr(data-val);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font: .82rem var(--mono);color:var(--ink)}
+#sliders label,.samples{display:flex;align-items:center;gap:12px;margin-top:15px;font-size:.94rem}
+#sliders label{display:grid;grid-template-columns:86px 1fr 54px}
+input[type=range]{width:100%;flex:1;accent-color:var(--blue);min-width:0;cursor:pointer}
+#scatter svg{width:100%;display:block}
+#scatter text{font:14px 'Segoe UI',sans-serif;fill:#425572}
+#scatter [role=button]{cursor:pointer}
+#scatter [role=button]:hover circle:last-child{stroke:#152a4d;stroke-width:2}
+#netchart{margin:45px 0 27px;position:relative}
+#netchart:before{content:'80% budget';position:absolute;top:-27px;right:20%;transform:translateX(38%);font:.82rem var(--mono);color:#a94914}
+#netchart:after{content:'';position:absolute;right:20%;inset-block:0;border-left:1.5px dashed #c35615}
+#netchart .toolbar{font-size:.95rem;gap:2px;background:white;position:relative;z-index:1;padding:5px 0}
+#netchart .track{height:17px;margin-top:0}
+#netchart small{font-size:.86rem}
+#heat{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;text-align:center;align-items:center;margin-top:17px;font:.88rem var(--mono)}
+#heat button{padding:13px 0;border:0;font:.92rem var(--mono)}
+#heat [aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+.foot a,.ending a{text-decoration:underline;text-underline-offset:4px}
+.ending{background:#10244b;color:white;padding:74px 0}
+.ending .eyebrow{color:#9cbcff}.ending p{max-width:695px;color:#dfebff;font-size:1.2rem;margin-bottom:22px}
+.ending a:hover{color:white}
+.papers{padding:70px 0}
+.papers p{margin-bottom:27px}
+.papers a{display:grid;grid-template-columns:150px 1fr;padding:24px 0;border-top:1px solid var(--line);font-size:1.15rem;align-items:baseline}
+.papers a:target{background:var(--pale)}
+.papers span{font-size:.95rem}
+footer{padding:30px 0;border-top:1px solid var(--line);font-size:.92rem;gap:10px;flex-wrap:wrap;color:var(--muted)}
+@media(max-width:980px){
+.wrap{width:91%}.story{grid-template-columns:35% 61%;gap:4%;padding:70px 0}.lead p{font-size:1rem}.choices button{padding:7px 9px}.call{font-size:20px}.call .sub{font-size:18px}
+}
+@media(max-width:800px){
+.head{height:65px}.head nav{gap:20px}.gh{border:0;padding:0}.gh span{display:none}
+.story{grid-template-columns:1fr;gap:28px;padding:52px 0}.copy{padding:0}.hero{grid-template-columns:1fr;padding:44px 0 20px}.lead p{max-width:510px;font-size:1.06rem}
+#chip{margin:12px auto 0;width:min(100%,500px)}h1{font-size:clamp(4.2rem,12vw,5.9rem);margin:18px 0}
+.chapters .wrap{width:max-content;min-width:100%;padding:0 5%;gap:28px}.chapters a{padding:17px 0 14px;font-size:.94rem;min-width:0;gap:7px}
+.wrap:not(.chapters .wrap){width:89%;max-width:620px}.cta{margin-top:20px}
+.papers a{grid-template-columns:1fr;gap:7px}.call{font-size:23px}.call .sub{font-size:20px}
+}
+@media(max-width:530px){
+.brand{font-size:1.07rem;gap:8px}.logo{width:23px;height:20px;background-size:8px;background-image:linear-gradient(90deg,var(--blue) 0 5px,transparent 5px)}.head nav{font-size:.86rem;gap:13px}
+.eyebrow{font-size:.76rem}#chip{width:108%;margin-left:-6%}.intro{background:linear-gradient(white,#f2f7ff)}
+.lab{padding:16px}.choices button{padding:8px;font-size:.86rem}.matrixlab{grid-template-columns:1fr}.stats{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5px}.stats strong{font-size:1.4rem;text-align:right}.matrixlab{gap:16px}.track,#inspect{grid-column:1/-1;margin:0 0 5px}.actions output{font-size:.88rem}
+#lanes{gap:3px;font-size:.85rem}#lanes small{font-size:.77rem}#bars b{width:86%}#bars{gap:2px}#heat button{font-size:.75rem}#netchart small{font-size:.78rem}#netchart .toolbar{font-size:.86rem}
+}
+@media(max-width:375px){.head nav a:first-child{display:none}.choices button{padding:7px 5px}.lab{padding:12px}.actions{gap:6px}}
+.finding{display:flex;gap:18px;align-items:center;background:var(--pale);padding:14px 18px;border-radius:8px;margin-top:18px;font-size:.89rem}
+.finding strong{color:var(--blue);font:2rem var(--serif)}
+details{margin-top:20px}summary{cursor:pointer;color:var(--blue);font-weight:500}
+details p,table{font-size:.95rem;margin-top:14px}table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
+caption{color:var(--muted);font-size:.87rem;text-align:left;margin-bottom:8px}
+td,th{padding:6px 0;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
+tbody tr:last-child{color:var(--blue);font-weight:600}
+@media(max-width:530px){.finding{padding:10px;font-size:.82rem;gap:12px}.finding strong{font-size:1.65rem}#scatter text{font-size:18px}}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
+</style>
+
+</head>
+<body>
+<a href="#precision" class="skip">Skip to experiments</a>
+<header id="top"><div class="wrap head">
+<a class="brand" href="#top"><span class="logo"></span>Zijun Jiang</a>
+<nav aria-label="Main"><a href="#precision">Research</a><a href="#papers">Publications</a><a href="/about/">← About</a><a href="https://github.com/HKUSTGZ-MICS-LYU" aria-label="Research group on GitHub" class="gh"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M12 .7A11.6 11.6 0 0 0 8.34 23.3c.58.11.8-.25.8-.56v-2.17c-3.25.71-3.93-1.39-3.93-1.39-.53-1.35-1.3-1.71-1.3-1.71-1.06-.73.08-.72.08-.72 1.17.08 1.79 1.21 1.79 1.21 1.04 1.78 2.73 1.27 3.39.97.11-.75.41-1.27.74-1.56-2.59-.29-5.31-1.29-5.31-5.77 0-1.28.46-2.32 1.21-3.14-.12-.3-.53-1.49.12-3.1 0 0 .99-.32 3.21 1.2a11.16 11.16 0 0 1 5.84 0c2.23-1.52 3.21-1.2 3.21-1.2.65 1.61.24 2.8.12 3.1.76.82 1.21 1.86 1.21 3.14 0 4.49-2.73 5.47-5.33 5.76.42.37.79 1.08.79 2.18v3.2c0 .31.21.68.81.56A11.6 11.6 0 0 0 12 .7Z"/></svg><span>GitHub</span></a></nav>
+</div></header>
+<main>
+<div class="intro"><div class="wrap hero">
+<div class="lead"><div class="eyebrow">Interactive research</div>
+<h1>From Bits<br>to <i>Silicon</i></h1>
+<p>I design neural networks and RISC-V processors together to make AI inference faster and more energy efficient on edge devices.</p>
+<a class="cta" href="#precision"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="8.3"/><path d="M8 6.5 14 10 8 13.5Z" fill="currentColor" stroke="none"/></svg>Start exploring</a>
+</div>
+<div id="chip">
+<canvas id="model" tabindex="0" width="1360" height="1000" aria-label="Interactive 3D model of weights, SIMD and processor. Drag or use arrow keys to rotate. Enter toggles the exploded view."></canvas>
+<div class="model-tools">
+<span class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8C0 10 0 15 9 16m6 0c9-1 9-6 4-8M8 13l3 3-3 3M9 3h6v8H9z"/></svg>Drag to rotate</span>
+<button id="assemble">Assemble</button>
+<button id="spin" aria-pressed="false">Spin</button>
+<button id="homeView" aria-label="Reset 3D view" title="Reset view"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button>
+<button id="motion" title="Pause motion" aria-label="Pause motion"></button>
+</div>
+</div>
+</div></div>
+<nav class="chapters" aria-label="Experiments"><div class="wrap">
+<a href="#precision"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></svg>Quantization</a>
+<a href="#bnrv"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg>BNRV</a>
+<a href="#mico"><svg viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>MiCo</a>
+<a href="#dse"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M6 6l4 8 9 3"/><circle cx="13" cy="6" r="1"/><circle cx="18" cy="10" r="1"/></svg>Design search</a>
+<a href="#micopro"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></svg>MiCoPro</a>
+</div></nav>
+<section id="precision" class="wrap story">
+<div class="copy"><div class="eyebrow">Quantization</div><h2>How few bits are enough?</h2>
+<p>A neural network stores millions of weights. Give each weight fewer bits and more of the model fits in memory. The cost is a coarser set of values.</p>
+<p>Change the format to see which details disappear. Select a square to inspect a single weight.</p>
+<div class="source">Computed example · 64 weights</div></div>
+<div class="lab">
+<div class="toolbar"><h3>Weight precision</h3><div id="qFormats" class="choices"></div></div>
+<div class="matrixlab"><div id="matrix" aria-label="Example weight matrix"></div>
+<div class="stats"><span>Weight storage</span><strong id="size"></strong><div class="track"><b id="mem"></b></div><span>Mean absolute error</span><strong id="mae"></strong><code id="inspect"></code></div></div>
+<div class="foot" id="qNote"></div></div>
+</section>
+<section id="bnrv" class="wrap story"><div class="copy"><div class="eyebrow">BNRV · RISC-V SIMD</div>
+<h2>What replaces a multiplier?</h2>
+<p>With ternary weights, a lane only needs to keep an activation, negate it, or return zero. The hardware then adds the lane outputs.</p>
+<p>Edit a weight and step through the instruction sequence. BNRV4 reads both operands directly. Larger variants load a buffer once and consume eight weights per sum.</p>
+<div class="source"><a href="#paper-bnrv">ICCD 2025</a> · <a href="https://github.com/HKUSTGZ-MICS-LYU/BNRV/blob/81a498f9dabd4e9cf6ca10e424d0e6ad106dfb3e/riscv/bnrv.S">Assembly</a></div></div>
+<div class="lab"><div class="toolbar"><h3>Dot product</h3><div id="variants" class="choices"></div></div>
+<div class="toolbar"><div id="weights" class="choices"></div><button id="reset" class="link">Reset</button></div>
+<div id="buffer"></div><div id="lanes"></div><div id="tree"></div>
+<div class="actions"><button id="step">Step</button><button id="run" class="blue">Run</button><output id="sum"></output></div>
+<div id="trace" class="foot" aria-live="polite"></div>
+<div class="finding" id="speed"></div></div></section>
+<section id="mico" class="wrap story"><div class="copy"><div class="eyebrow">MiCo · Mixed precision</div><h2>Spend bits where they matter.</h2>
+<p>Different layers respond differently to quantization. MiCo learns from evaluated configurations and searches near a cost limit for a more accurate model.</p>
+<p>Choose a layer to edit its precision. Compare your allocation with the VGG7 result from the BitFusion experiment.</p>
+<div class="source"><a href="#paper-mico">ICCAD 2025</a> · <a href="#paper-pro">MiCoPro Fig. 9</a> · <a href="https://github.com/HKUSTGZ-MICS-LYU/MiCo-python">Code</a></div></div>
+<div class="lab"><div class="toolbar"><h3>VGG7</h3><div class="choices" id="preset"></div></div>
+<div class="legend"><span>Weights</span><span>Activations</span></div>
+<div id="bars"></div><div class="toolbar"><b id="layerName"></b><span id="budget"></span></div>
+<div id="sliders"><label>Weights <input type="range" min="4" max="8" id="qw"><output id="ow"></output></label>
+<label>Activations <input type="range" min="4" max="8" id="qa"><output id="oa"></output></label></div>
+<div class="foot" id="mNote" aria-live="polite"></div></div></section>
+<section id="dse" class="wrap story"><div class="copy"><div class="eyebrow">Processor design space exploration</div><h2>Which designs are worth keeping?</h2>
+<p>A smaller processor may use more energy. A design stays on the Pareto frontier if no other design improves one objective without worsening the other.</p>
+<p>Reveal designs one at a time. Select any point to see which alternatives beat it. The paper partitions the space, selects a promising region with tree search, then uses Bayesian optimization within it.</p>
+<div class="source"><a href="#paper-dse">ICCD 2024</a> · Illustrative samples</div>
+<details><summary>Compare published results</summary>
+<p>Across four TinyML workloads, partitioning reduced the average distance to the reference frontier by 9% relative to GP.</p>
+<table><caption>Table I · Normalized error, lower is better</caption>
+<thead><tr><th>Method</th><th>ADRS</th><th>HV gap</th></tr></thead>
+<tbody><tr><td>GP</td><td>1.00</td><td>1.00</td></tr><tr><td>NSGA-II</td><td>1.52</td><td>1.64</td></tr><tr><td>JES</td><td>1.21</td><td>1.28</td></tr><tr><td>EHVI</td><td>0.98</td><td>0.89</td></tr><tr><td>BOOM-Explorer</td><td>0.94</td><td>0.93</td></tr><tr><td>Space partitioning</td><td>0.91</td><td>0.83</td></tr></tbody></table>
+</details></div>
+<div class="lab"><div class="toolbar"><h3>Area vs. energy</h3><button class="link" id="playDse">Replay search</button></div>
+<div id="scatter"></div><label class="samples">Samples <input type="range" min="10" max="30" value="22" id="n"><output id="count"></output></label>
+<div id="dInfo" class="foot" aria-live="polite"></div></div></section>
+<section id="micopro" class="wrap story"><div class="copy"><div class="eyebrow">MiCoPro · Hardware-aware search</div><h2>Fewer bits. <i>Faster inference?</i></h2>
+<p>Two matrix products can have the same bit-operation count and still take different amounts of time. Flip between W2A8 and W4A4 in the kernel profiles to see why the search objective matters.</p>
+<p>MiCoPro models the target hardware using kernel measurements and network calibration. Compare the resulting CNN4 models against an 80% cycle budget.</p>
+<div class="source"><a href="#paper-pro">TCAD 2026</a> · <a href="https://github.com/HKUSTGZ-MICS-LYU/MiCo-python/blob/7cf7acb6a898590d173a153497ec6e0d35564486/MiCoProxy.py">Proxy model</a></div></div>
+<div class="lab"><div class="choices" id="view"></div>
+<div id="network"><div class="toolbar"><h3>CNN4 · CIFAR-10</h3><div class="choices" id="cpu"></div></div>
+<div id="netchart"></div><div class="foot" id="netInfo" aria-live="polite"></div></div>
+<div id="kernel" hidden><div class="toolbar"><h3>MatMul</h3><div class="choices" id="kcpu"></div></div>
+<label class="toolbar">N × M × K <select id="shape"></select></label><div id="heat"></div><div class="foot" id="kinfo" aria-live="polite"></div></div>
+</div></section>
+<div class="ending"><div class="wrap"><div class="eyebrow">Hardware / software co-design</div><h2>Back to the system.</h2><p>A weight format changes the instructions a processor needs. Those instructions change the cost of each layer. Measuring that cost guides the next model search.</p>
+<a href="https://github.com/HKUSTGZ-MICS-LYU/CfuGym">Explore custom instructions in CfuGym</a></div></div>
+<section class="wrap papers" id="papers"><h2>Publications</h2><p>Zijun Jiang and Yangdi Lyu</p>
+<a id="paper-pro" href="https://doi.org/10.1109/TCAD.2026.3748856"><span>TCAD 2026</span>MiCoPro: End-to-End Mixed Precision HW/SW Co-design with HW-aware Proxy Model</a>
+<a id="paper-mico" href="https://doi.org/10.1109/ICCAD66269.2025.11240938"><span>ICCAD 2025</span>MiCo: End-to-End Mixed Precision Neural Network Co-Exploration Framework for Edge AI</a>
+<a id="paper-bnrv" href="https://doi.org/10.1109/ICCD65941.2025.00100"><span>ICCD 2025</span>BNRV: A Lightweight SIMD Extension for Efficient BitNet Inference on RISC-V CPUs</a>
+<a id="paper-dse" href="https://doi.org/10.1109/ICCD63220.2024.00073"><span>ICCD 2024</span>Efficient Microprocessor Design Space Exploration via Space Partitioning</a></section>
+</main><footer class="wrap"><a href="/about/">← Back to About Me</a><span>Zijun Jiang · HKUST (Guangzhou) · Microelectronics</span></footer>
+<script>
+// A small orthographic 3D renderer. World Z is up. Solids are stacked from
+// back to front, then visible faces are lit with a fixed camera-space light.
+(()=>{
+const el=id=>document.getElementById(id), canvas=el('model'),g=canvas.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)'),tau=2*Math.PI;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), each=(n,fn)=>{for(let i=0;i<n;i++)fn(i)};
+const links=['micopro','bnrv','precision'], names=['RISC-V','SIMD','Weights'];
+const defYaw=.72,defTilt=.49;
+let yaw=defYaw,tilt=defTilt,gap=1,target=1,clock=0,visible=false,paused=reduce.matches;
+let spin=false,drag=null,over=-1,frame=0,last=0,entered=paused?1:0,resetting=false,ratio=1;
+let co,si,cs,sn,scale,base,footprints=[],hits=[];
+function project(x,y,z){
+ return [303+scale*(x*co-y*si),base+scale*((x*si+y*co)*sn-z*cs)];
+}
+function path(pts,closed=false){
+ g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));if(closed)g.closePath()
+}
+function line(pts,c,w=1){path(pts);g.strokeStyle=c;g.lineWidth=w;g.stroke()}
+function poly(pts,c,border,weight=.7){
+ path(pts,true);g.fillStyle=c;g.fill();
+ if(border){g.strokeStyle=border;g.lineWidth=weight;g.stroke()}
+}
+function dot(p,r,c){g.beginPath();g.arc(...p,r,0,tau);g.fillStyle=c;g.fill()}
+function glow(p,r,c){let grad=g.createRadialGradient(...p,0,...p,r);grad.addColorStop(0,c);grad.addColorStop(1,'#5edfff00');dot(p,r,grad)}
+function gradient(a,b,c,d){
+ const grad=g.createLinearGradient(...a,...b);grad.addColorStop(0,c);grad.addColorStop(1,d);return grad
+}
+function rim(x,y,z,w,h,cut){
+ const l=x-w/2,r=x+w/2,t=y-h/2,b=y+h/2;
+ return cut?[[l+cut,t],[r-cut,t],[r,t+cut],[r,b-cut],[r-cut,b],[l+cut,b],[l,b-cut],[l,t+cut]]:[[l,t],[r,t],[r,b],[l,b]]
+}
+function solid(x,y,z,w,h,d,top,dark,light,edge,cut=0){
+ const corners=rim(x,y,z,w,h,cut),high=corners.map(p=>project(...p,z+d)),low=corners.map(p=>project(...p,z));
+ each(corners.length,i=>{
+ const j=(i+1)%corners.length,dx=high[j][0]-high[i][0],dy=high[j][1]-high[i][1];
+ if(dx>=0)return;
+ const shade=dy>0?dark:light;
+ poly([high[i],high[j],low[j],low[i]],shade,edge,.55);
+ if(d>5)line([high[i],high[j]],'#ffffff85',.85);
+ });
+ poly(high,Array.isArray(top)?gradient(high[0],high[cut?4:2],...top):top,edge,.65);
+ return high;
+}
+const metal=['#fffdf0','#e2b064','#ffcf72','#ad671d','#d49730','#fff7d5'];
+function gold(x,y,z,w,h){solid(x,y,z,w,h,2,metal.slice(0,2),'#8e551a','#c58236','#e0ae5c',.7)}
+function rot(x,y,i){return [[x,y],[-y,x],[-x,-y],[y,-x]][i]}
+function packet(a,b,t){
+ const p=a.map((v,i)=>v+(b[i]-v)*t);
+ glow(p,9,'#5edfffcc');dot(p,2.25,'#ffffff');dot(p,1.3,'#07c3ef')
+}
+function ground(){
+ // Backplane traces and signal paths
+ each(4,l=>each(13,i=>{
+ const x=(i-6)*17,y=174+(i%3)*7,shift=(i-6)*8,
+ pts=[[x,125],[x,y],[x+shift,y+Math.abs(shift)],[x+shift,y+Math.abs(shift)+39+(i*17%43)]].map(p=>project(...rot(...p,l),-7));
+ const opacity=g.createLinearGradient(...pts[0],...pts[3]);opacity.addColorStop(0,'#659af8a8');opacity.addColorStop(1,'#8ab4f537');
+ line(pts,opacity,1);dot(pts[3],2.2,'#a8c6f590');
+ if(i%4===1){let t=((clock*.00022+i*.173+l*.397)%1)*3,j=Math.floor(t);
+ const p=pts[j].map((v,k)=>v+(pts[j+1][k]-v)*(t-j));dot(p,2,'#548bf0')}
+ }));
+ g.save();g.translate(303,base+9);g.scale(1,sn);const sh=g.createRadialGradient(0,0,55*scale,0,0,219*scale);sh.addColorStop(0,'#0b275891');sh.addColorStop(.62,'#244c9438');sh.addColorStop(1,'#24549b00');dot([0,0],220*scale,sh);g.restore()
+}
+function sorted(items){return items.sort((a,b)=>(a[0]-b[0])*si+(a[1]-b[1])*co)}
+function chip(z){
+ const pins=[];
+ each(4,l=>each(24,i=>pins.push([...rot(-126+i*11,148,l),l])));
+ for(const [x,y,l] of sorted(pins)){
+ const [dx,dy]=rot(0,1,l);
+ line([project(x-dx*12,y-dy*12,z+10),project(x,y,z+10),project(x+dx*6,y+dy*6,z+1),project(x+dx*15,y+dy*15,z+1)],'#36528b',5*scale);
+ line([project(x-dx*12,y-dy*12,z+12),project(x,y,z+12),project(x+dx*6,y+dy*6,z+3),project(x+dx*15,y+dy*15,z+3)],'#a8c9fe',3.6*scale);
+ gold(x+dx*13,y+dy*13,z,l%2?9:5,l%2?5:9)
+ }
+ solid(0,0,z+4,288,288,18,['#122c72','#0a1e52'],'#061742','#12367d','#0c235b',10);
+ solid(0,0,z+22,283,283,5,['#2359c6','#0b2059'],'#133a8a','#255acb','#527bca',9);
+ each(4,l=>each(21,i=>{
+ const a=-118+i*11.8;
+ line([project(...rot(a,133,l),z+27.3),project(...rot(a,113,l),z+27.3),project(...rot(a*.82,99,l),z+27.3)],'#609aff',1.2);
+ gold(...rot(a,126,l),z+27,l%2?12:5,l%2?5:12)
+ }));
+ solid(0,0,z+27,212,212,6,'#b5cfff','#132f8b','#396fd8','#7cb0ff',6);
+ solid(0,0,z+33,201,201,4,['#143184','#061747'],'#16316a','#305fbe','#538aef',4);
+ each(6,i=>each(6,j=>{
+ const x=(i-2.5)*32,y=(j-2.5)*32;
+ solid(x,y,z+37,29,29,1,i%3===1?'#1b479f':'#13327e','#152c64','#234081','#568af2',1);
+ each(7,k=>line([project(x-12+k*4,y-12,z+38),project(x-12+k*4,y+12,z+38)],k%2?'#487bdb':'#315cbc',.85))
+ }));
+ each(4,l=>{let t=(clock*.00042+l/4)%1;packet(project(...rot(-80,0,l),z+39),project(...rot(80,0,l),z+39),t)});
+}
+function simd(z){
+ solid(0,0,z,249,249,8,['#ddf2ff','#87b8fe'],'#2863cd','#699efa','#427ce8',8);
+ solid(0,0,z+8,241,241,3,['#ffffff','#c6ddff'],'#7cafff','#cee7ff','#6398ec',6);
+ each(4,i=>{
+ const y=(i-1.5)*55;
+ solid(0,y,z+11,219,46,2,'#bfd7fb','#7ba7ee','#92bbf5','#76a4ed',5);
+ each(3,k=>line([project(-96,y+(k-1)*9,z+14),project(101,y+(k-1)*9,z+14)],'#2a71da',1.45));
+ });
+ const units=[];
+ each(4,i=>{
+ let y=(i-1.5)*55;
+ each(6,k=>units.push([-91+k*17,y,0]));
+ units.push([34,y,1],[86,y,2])
+ });
+ for(const [x,y,type] of sorted(units)){
+ if(type===0)solid(x,y,z+13,12,29,6,['#ffffff','#ecf6ff'],'#6796de','#88b6ff','#83a9ed',1.8);
+ if(type===1){
+ solid(x,y,z+13,34,33,11,['#276bf4','#0940c6'],'#122c8a','#2052b6','#649cff',4);
+ line([project(x-9,y,z+24),project(x+9,y,z+24)],'white',2.8);
+ line([project(x,y-9,z+24),project(x,y+9,z+24)],'white',2.8)
+ }
+ if(type===2)solid(x,y,z+13,25,29,8,['#9cf5ff','#2895ed'],'#1563ca','#4182dc','#1679cc',3);
+ }
+ each(4,i=>{const y=(i-1.5)*55,t=(clock*.00048+i*.16)%1;packet(project(-103,y,z+25),project(96,y,z+25),t)})
+}
+const tones=['#eef7ff','#c5e0ff','#93bbff','#679aff','#3776ff','#1651ed','#0735c7','#00218f'];
+function weights(z){
+ solid(0,0,z,236,236,5,['#e1f3ff','#99baff'],'#2b5bc5','#568dee','#4483e4',6);
+ let tiles=[];
+ each(8,i=>each(8,j=>{
+ const k=Math.floor(4+2.1*Math.sin(i*1.76+j*.97)+1.69*Math.cos(i-j*2.45));
+ tiles.push([(i-3.5)*28.5,(j-3.5)*28.5,k,i,j])
+ }));
+ for(const [x,y,k,i,j] of sorted(tiles)){
+ const h=7+k*1.38+Math.max(0,Math.cos(clock*.0022-(i+j)*.55))**10*4;
+ const color=tones[k];
+ const roof=solid(x,y,z+5,26.5,26.5,h,[k?tones[k-1]: '#fff',color],tones[Math.min(7,k+3)],tones[Math.min(7,k+2)],'#5d92ed',1.6);
+ line([roof[6],roof[7],roof[0],roof[1]],'#ffffffb5',1);
+ }
+}
+function guides(z,end,size){
+ each(4,i=>{
+ const xy=rot(size,size,i),a=project(...xy,z),b=project(...xy,end);
+ g.setLineDash([3,5]);line([a,b],'#679aea96',1.1);g.setLineDash([]);
+ packet(b,a,(clock*.00046+i*.29)%1)
+ })
+}
+function draw(){
+ const anim=1-(1-entered)**3,angle=yaw-.62*(1-anim),elev=tilt+.14*(1-anim);
+ co=Math.cos(angle);si=Math.sin(angle);sn=Math.sin(elev);cs=Math.cos(elev);
+ const spread=gap*anim,heights=[0,42+96*spread,72+192*spread];
+ scale=Math.min(1.12,452/(391*sn+(heights[2]+16)*cs));
+ base=254+scale*((heights[2]+18)*cs-46*sn)/2;
+ g.setTransform(ratio,0,0,ratio,0,0);g.clearRect(0,0,680,510);g.lineJoin='round';g.lineCap='round';
+ ground();footprints=[];hits=[];
+ [chip,simd,weights].forEach((drawLayer,i)=>{
+ const z=heights[i],size=[288,249,236][i],d=[31,14,20][i];
+ if(i&&spread>.06)guides(heights[i-1]+(i===1?33:16),z,106);
+ drawLayer(z);
+ const zone=rim(0,0,z,size,size,6).map(p=>project(...p,z+d));
+ footprints.push(zone);
+ if(over===i){g.save();g.shadowColor='#00bffc';g.shadowBlur=9;path(zone,true);g.strokeStyle='#31cbff';g.lineWidth=2.3;g.stroke();g.restore()}
+ });
+ const small=canvas.clientWidth<490;
+ footprints.forEach((zone,i)=>{
+ const edge=Math.max(...zone.map(p=>p[0]));
+ const weights=zone.map(p=>Math.exp((p[0]-edge)/8));
+ let p=[0,1].map(j=>zone.reduce((a,v,k)=>a+v[j]*weights[k],0)/weights.reduce((a,b)=>a+b));
+ let y=254+(1-i)*(small?108:112),x=small?527:538;
+ if(spread>.65)y=y*.55+.45*project(0,0,heights[i]+20)[1];
+ p=[p[0]-9,p[1]+1];
+ const c=over===i?'#164fe2':'#1a3458';
+ line([p,[x-30,y],[x-9,y]],over===i?'#164fe2':'#7393c9',1.15);
+ dot(p,5,'white');dot(p,3.5,'#1557e7');g.fillStyle=c;g.font='600 '+(small?24:18)+'px Consolas,monospace';g.fillText(names[i],x,y+5);
+ g.font=(small?21:15)+'px Segoe UI,Arial';g.fillStyle='#526989';g.fillText(['Processor','Datapath','Model'][i],x,y+(small?31:26));hits.push([x-8,y-20,x+140,y+39]);
+ })
+}
+function animate(now){
+ frame=0;
+ if(!paused&&visible&&!spin&&!drag&&!resetting&&entered===1&&gap===target&&now-last<31){request();return}
+ const dt=last?Math.min(48,now-last):16;last=now;
+ if(!paused){clock+=dt;entered=Math.min(1,entered+dt/1150);if(spin&&!drag)yaw+=dt*.00054}
+ const mix=paused?1:1-Math.exp(-dt/117);
+ if(resetting){yaw+=(defYaw-yaw)*mix;tilt+=(defTilt-tilt)*mix;if(Math.abs(yaw-defYaw)+Math.abs(tilt-defTilt)<.001)resetting=false}
+ gap+=(target-gap)*mix;if(Math.abs(target-gap)<.001)gap=target;
+ draw();if(!paused&&visible&&!document.hidden)request()
+}
+function request(){if(!frame)frame=requestAnimationFrame(animate)}
+function controls(){
+ el('spin').setAttribute('aria-pressed',spin);el('spin').textContent=spin?'Stop':'Spin';
+ el('assemble').textContent=target?'Assemble':'Explode';
+ const m=el('motion');m.title=paused?'Play motion':'Pause motion';m.setAttribute('aria-label',m.title);
+ m.innerHTML='<svg viewBox="0 0 24 24"><path d="'+(paused?'M7 4l12 8-12 8z':'M8 5v14M16 5v14')+'"/></svg>';
+ document.body.classList.toggle('still',paused);request()
+}
+function stop(){spin=false;entered=1;resetting=false}
+el('motion').onclick=()=>{paused=!paused;if(paused)stop();controls()};
+el('spin').onclick=()=>{spin=!spin;resetting=false;paused=false;controls()};
+el('homeView').onclick=()=>{stop();yaw=defYaw+Math.atan2(Math.sin(yaw-defYaw),Math.cos(yaw-defYaw));resetting=true;target=1;controls()};
+el('assemble').onclick=()=>{entered=1;target=1-target;controls()};
+function point(e){let b=canvas.getBoundingClientRect();return [(e.clientX-b.left)*680/b.width,(e.clientY-b.top)*510/b.height]}
+function hit(e){
+ const [x,y]=point(e);
+ for(let i=2;i>=0;i--){
+ const [u,v,r,b]=hits[i]||[];if(x>=u&&x<=r&&y>=v&&y<=b)return i;
+ const pts=footprints[i];if(!pts)continue;
+ let inside=false;
+ pts.forEach(([a,c],j)=>{let [p,q]=pts[(j+1)%pts.length];if((c>y)!=(q>y)&&x<(p-a)*(y-c)/(q-c)+a)inside=!inside});
+ if(inside)return i
+ }
+ return -1
+}
+canvas.onpointerdown=e=>{if(e.button!==0||drag)return;canvas.setPointerCapture(e.pointerId);drag={at:point(e),yaw,tilt,id:e.pointerId,moved:false};canvas.classList.add('grabbing')};
+canvas.onpointermove=e=>{
+ if(!drag){over=hit(e);canvas.style.cursor=over<0?'grab':'pointer';request();return}
+ if(e.pointerId!==drag.id)return;
+ const [x,y]=point(e),dx=x-drag.at[0],dy=y-drag.at[1];
+ if(Math.abs(dx)+Math.abs(dy)>4){if(!drag.moved){stop();controls()}drag.moved=true;over=-1;
+ yaw=drag.yaw+dx*.009;tilt=clamp(drag.tilt-dy*.004,.18,.94);request()}
+};
+function up(e){if(!drag||drag.id!==e.pointerId)return;const i=hit(e);
+ if(!drag.moved&&e.type==='pointerup'&&i>=0)location.hash=links[i];
+ drag=null;canvas.classList.remove('grabbing');over=-1;request()}
+canvas.onpointercancel=canvas.onpointerup=canvas.onlostpointercapture=up;
+canvas.onpointerleave=()=>{over=-1;request()};
+canvas.onkeydown=e=>{
+ if(e.key==='Enter'){el('assemble').click();return}
+ if(!e.key.startsWith('Arrow'))return;
+ e.preventDefault();stop();yaw+=e.key==='ArrowLeft'?-.2:e.key==='ArrowRight'?.2:0;
+ tilt=clamp(tilt+(e.key==='ArrowUp'?.08:e.key==='ArrowDown'?-.08:0),.18,.94);controls()
+};
+new ResizeObserver(()=>{ratio=Math.min(2.75,canvas.clientWidth*devicePixelRatio/680*1.3);canvas.width=Math.round(680*ratio);canvas.height=Math.round(510*ratio);request()}).observe(canvas);
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)request()}).observe(canvas);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)request()});
+reduce.addEventListener('change',()=>{paused=reduce.matches;stop();controls()});
+controls()
+})();
+
+</script>
+<script>
+// N x M x K, W,A. GitHub HKUSTGZ-MICS-LYU/MiCo-python, benchmark_results/mico_{small,high,cacheless}_matmul_zoo.csv
+const profiles={"small":{"1 × 10 × 32":{"8,8":3528,"4,4":4205,"2,2":4191,"1,1":2543,"4,8":3622,"2,8":3408,"1,8":3225,"8,4":4351,"2,4":4152,"1,4":4013,"8,2":4359,"4,2":4200,"1,2":3832,"8,1":2877,"4,1":2700,"2,1":2563},"1 × 10 × 512":{"8,8":40516,"4,4":36533,"2,2":33646,"1,1":15598,"4,8":36920,"2,8":34627,"1,8":33598,"8,4":40956,"2,4":35334,"1,4":33121,"8,2":39739,"4,2":36744,"1,2":33250,"8,1":22916,"4,1":19771,"2,1":16874},"1 × 10 × 1024":{"8,8":75073,"4,4":65538,"2,2":69505,"1,1":33361,"4,8":68660,"2,8":64449,"1,8":62448,"8,4":74603,"2,4":62337,"1,4":59962,"8,2":82056,"4,2":74859,"1,2":68258,"8,1":47921,"4,1":40200,"2,1":36042},"1 × 10 × 4096":{"8,8":292116,"4,4":229759,"2,2":246833,"1,1":183817,"4,8":267148,"2,8":245356,"1,8":233131,"8,4":266339,"2,4":217099,"1,4":207892,"8,2":301328,"4,2":263846,"1,2":240966,"8,1":242947,"4,1":210423,"2,1":192294},"1 × 32 × 64":{"8,8":9973,"4,4":8217,"2,2":7764,"1,1":5123,"4,8":9163,"2,8":8666,"1,8":8371,"8,4":9835,"2,4":9370,"1,4":7650,"8,2":9671,"4,2":8360,"1,2":7443,"8,1":7466,"4,1":6051,"2,1":5415},"1 × 64 × 400":{"8,8":97288,"4,4":61301,"2,2":47106},"1 × 4096 × 4096":{"8,8":50747790,"4,4":24300386,"2,2":12216337,"1,1":6371525,"4,8":39950573,"2,8":31041117,"1,8":26061968,"8,4":39350655,"2,4":18706473,"1,4":14950839,"8,2":34752002,"4,2":19377680,"1,2":9702127,"8,1":30795675,"4,1":17371386,"2,1":9867101}},"high":{"1 × 10 × 32":{"8,8":2609,"4,4":2369,"2,2":2578,"1,1":1855,"4,8":2490,"2,8":2451,"1,8":2325,"8,4":2475,"2,4":2327,"1,4":2247,"8,2":2726,"4,2":2468,"1,2":2385,"8,1":2078,"4,1":1815,"2,1":1687},"1 × 10 × 512":{"8,8":24912,"4,4":21065,"2,2":22819,"1,1":12743,"4,8":23548,"2,8":23089,"1,8":22129,"8,4":23774,"2,4":20158,"1,4":19672,"8,2":26613,"4,2":24053,"1,2":22220,"8,1":17356,"4,1":14744,"2,1":13378},"1 × 10 × 1024":{"8,8":52896,"4,4":40800,"2,2":41580,"1,1":24909,"4,8":46841,"2,8":45317,"1,8":44149,"8,4":46840,"2,4":38439,"1,4":35818,"8,2":51122,"4,2":46484,"1,2":40766,"8,1":36177,"4,1":31212,"2,1":26952},"1 × 10 × 4096":{"8,8":215142,"4,4":167181,"2,2":183812,"1,1":108469,"4,8":197396,"2,8":190913,"1,8":183893,"8,4":195443,"2,4":158648,"1,4":154259,"8,2":225596,"4,2":197435,"1,2":179237,"8,1":156752,"4,1":128873,"2,1":114949},"1 × 32 × 64":{"8,8":6851,"4,4":5726,"2,2":5115,"1,1":3671,"4,8":6855,"2,8":6162,"1,8":6203,"8,4":6459,"2,4":5369,"1,4":4994,"8,2":6630,"4,2":5416,"1,2":4765,"8,1":5487,"4,1":4346,"2,1":3792},"1 × 64 × 400":{"8,8":63802,"4,4":40166,"2,2":31534},"1 × 4096 × 4096":{"8,8":31616205,"4,4":15828977,"2,2":8092042,"1,1":4164138,"4,8":26483202,"2,8":20757197,"1,8":18940673,"8,4":27146967,"2,4":12334187,"1,4":10494961,"8,2":26079129,"4,2":13743314,"1,2":6349017,"8,1":24166003,"4,1":13152417,"2,1":6989366}},"cacheless":{"1 × 10 × 32":{"8,8":4228,"4,4":3664,"2,2":4048,"1,1":2676,"4,8":4073,"2,8":3956,"1,8":3855,"8,4":3912,"2,4":3685,"1,4":3564,"8,2":4338,"4,2":4160,"1,2":4069,"8,1":3056,"4,1":2856,"2,1":2763},"1 × 10 × 512":{"8,8":45536,"4,4":35852,"2,2":42296,"1,1":21000,"4,8":41781,"2,8":39264,"1,8":37963,"8,4":39700,"2,4":34073,"1,4":32752,"8,2":47086,"4,2":43908,"1,2":41267,"8,1":26630,"4,1":23430,"2,1":21837},"1 × 10 × 1024":{"8,8":90086,"4,4":70674,"2,2":83582,"1,1":40554,"4,8":82491,"2,8":77414,"1,8":74833,"8,4":78362,"2,4":66975,"1,4":64374,"8,2":93172,"4,2":86794,"1,2":81433,"8,1":51784,"4,1":45384,"2,1":42191},"1 × 10 × 4096":{"8,8":347411,"4,4":262446,"2,2":303447,"1,1":165307,"4,8":306547,"2,8":286078,"1,8":274570,"8,4":288042,"2,4":239556,"1,4":230554,"8,2":344386,"4,2":318782,"1,2":294579,"8,1":210096,"4,1":185787,"2,1":172973},"1 × 32 × 64":{"8,8":12292,"4,4":9030,"2,2":8806,"1,1":5546,"4,8":11039,"2,8":10124,"1,8":9569,"8,4":10596,"2,4":8667,"1,4":8048,"8,2":10716,"4,2":9502,"1,2":8647,"8,1":7882,"4,1":6602,"2,1":5969},"1 × 64 × 400":{"8,8":103399,"4,4":63497,"2,2":53569},"1 × 4096 × 4096":{"8,8":54950687,"4,4":27669306,"2,2":13082427,"1,1":6664105,"4,8":38214427,"2,8":29825830,"1,8":25115422,"8,4":38155062,"2,4":18285390,"1,4":14603074,"8,2":29855536,"4,2":19365686,"1,2":9449277,"8,1":25010088,"4,1":15052713,"2,1":9801647}}};
+
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), list=(n,f)=>Array.from({length:n},(_,i)=>f(i)), total=arr=>arr.reduce((a,b)=>a+b,0);
+function choices(id,opts,start,change){
+ const el=$(id); el.innerHTML=opts.map(x=>'<button type="button">'+x+'</button>').join('');
+ function select(i){[...el.children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j))}
+ [...el.children].forEach((b,i)=>b.onclick=()=>{select(i);change(i)});
+ select(start);return select;
+}
+const tabs=[...document.querySelectorAll('.chapters a')];
+function scrollNav(){
+ const active=tabs.filter(a=>$(a.hash.slice(1)).getBoundingClientRect().top<130).pop()||tabs[0];
+ if(!active.hasAttribute('aria-current')){
+ tabs.forEach(a=>a.removeAttribute('aria-current'));active.setAttribute('aria-current','location');
+ let nav=active.closest('nav');nav.scrollLeft=active.offsetLeft-nav.clientWidth/2+active.offsetWidth/2;
+ }}
+scrollNav();window.addEventListener('scroll',scrollNav,{passive:true});
+// Symmetric quantizer with fixed scale, except sign-only binary.
+const raw=list(64,i=>Math.fround((Math.sin(i*23.22)+Math.cos(i*39.6)+.2*Math.sin(i*i))/2.2));
+let qi=2,cell=11;
+const formats=['FP32','INT8','INT4','Ternary','Binary'];
+$('matrix').innerHTML=list(64,()=>'<button></button>').join('');
+function quant(){
+ const bits=[32,8,4,2,1][qi],q=2**(bits-1)-1;
+ const values=raw.map(x=>qi===0?x:bits===1?(x<0?-1:1):Math.round(x*q)/q);
+ const label=i=>'W['+Math.floor(i/8)+','+(i%8)+']';
+ [...$('matrix').children].forEach((b,i)=>{
+ const v=values[i];b.style.background=v===0?'#eef1f6':v>0?'rgba(23,77,222,'+(.11+.89*v)+')':'rgba(223,105,26,'+(.11-.89*v)+')';
+ b.setAttribute('aria-pressed',i===cell);b.setAttribute('aria-label',label(i)+' '+v.toFixed(3));b.title=b.getAttribute('aria-label');b.onclick=()=>{cell=i;quant()}
+ });
+ $('mem').style.width=bits/32*100+'%';$('size').textContent=bits*8+' bytes';
+ $('mae').textContent=(total(values.map((x,i)=>Math.abs(x-raw[i])))/64).toFixed(4);
+ $('inspect').textContent=label(cell)+'  '+raw[cell].toFixed(3)+' → '+values[cell].toFixed(3);
+ $('qNote').textContent=['32 bits per value. Blue is positive and orange is negative.','Symmetric INT8 uses 255 levels in this example.','Four bits shrink the raw weight storage eightfold compared with FP32.','Three values (−1, 0, +1) carry up to 1.58 bits of information. BNRV stores each in two bits.','One bit selects either −1 or +1. Zero is unavailable.'][qi];
+}
+const moving=()=>!document.body.classList.contains('still')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function wave(nodes){
+ if(!moving())return;
+ [...nodes].forEach((node,i)=>{
+ node.getAnimations().filter(a=>a.id==='wave').forEach(a=>a.cancel());
+ node.animate([{transform:'scale(1)'},{transform:'scale(.78) rotateX(38deg)'},{transform:'scale(1)'}],
+ {id:'wave',duration:350,delay:(i%8+Math.floor(i/8))*18,easing:'ease-out'});
+ });
+}
+choices('qFormats',formats,qi,i=>{qi=i;quant();wave($('matrix').children)});quant();
+// Each buffered BNSUM handles eight pairs. The running sum is software accumulation.
+let width=4,mode=1,round=0,loaded=false,timer,ws,done=false;
+const alphabet=[[-1,1],[-1,0,1],[-2,-1,0,1]];
+const xs=[5,-3,7,2,-4,9,3,1,...list(24,i=>(i*7+4)%21-10)];
+const count=()=>Math.min(width,8);
+function pause(){clearInterval(timer);timer=null;$('run').textContent='Run'}
+function rewind(){pause();round=0;loaded=width===4;done=false}
+function reset(){rewind();ws=list(32,i=>[1,-1,0,1,0,1,-1,1][i%8]|| (mode===0?1:mode===2?-2:0));lanes()}
+// Pairwise reductions mirror SUM4 and the final adder of BNSUM8.
+function tree(values){
+ const levels=Math.log2(values.length);
+ const W=540,H=levels*68+8;
+ const X=(i,n)=>(i+.5)*W/n;
+ let svg='',row=values;
+ for(let l=0;l<levels;l++){
+ const out=[],y=l*68+45;
+ for(let i=0;i<row.length;i+=2){
+ const x=X(i/2,row.length/2),sum=row[i]+row[i+1];out.push(sum);
+ for(let j of [i,i+1]){
+ const source=X(j,row.length);
+ const d='M'+source+' '+(l?y-48:0)+'V'+(y-34)+'H'+x+'V'+(y-19);
+ svg+='<path d="'+d+'" stroke="#c9d9ef"/><path class="pulse" pathLength="1" style="--lag:'+l*150+'ms" d="'+d+'"/>';
+ }
+ const final=l===levels-1;
+ svg+='<g class="node" style="--lag:'+(90+l*150)+'ms"><rect x="'+(x-43)+'" y="'+(y-19)+'" width="86" height="39" rx="7" fill="'+(final?'#164fe2':'#eaf1fd')+'"/><text x="'+x+'" y="'+(y+1)+'" dominant-baseline="middle" text-anchor="middle" fill="'+(final?'white':'#183f91')+'">'+sum+'</text></g>';
+ }
+ row=out;
+ }
+ $('tree').innerHTML='<div class="treeName">Adder tree</div><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Pairwise sums of '+values.join(', ')+' produce '+row[0]+'" fill="none">'+svg+'</svg>';
+}
+function lanes(){
+ $('speed').innerHTML='<strong>'+({4:'2.40',8:'2.91',16:'2.94',32:'3.11'})[width]+'×</strong><span>BNRV'+width+' speedup over RV32IMC<br>BitNet LLaMA-2 · Fig. 7 · fixed experiment</span>';
+ const n=count(),offset=(done?round-1:round)*n,idx=list(n,i=>offset+i),products=xs.map((x,i)=>x*ws[i]);
+ $('buffer').innerHTML=list(width,i=>'<b class="'+(i<round*n?'done':i>=offset&&i<offset+n?'active':'')+'"></b>').join('');
+ $('lanes').style.gridTemplateColumns='auto repeat('+n+',1fr)';
+ $('lanes').innerHTML='<small>INT8</small>'+idx.map(i=>'<span>'+xs[i]+'</span>').join('')+
+ '<small>Weight</small>'+idx.map(i=>'<button aria-label="Change weight '+(i+1)+', now '+ws[i]+'">'+ws[i]+'</button>').join('')+
+ '<small>AMUX</small>'+idx.map(i=>'<span class="product">'+products[i]+'</span>').join('')+
+ '';
+ tree(products.slice(offset,offset+n));
+ [...$('lanes').querySelectorAll('button')].forEach((b,i)=>b.onclick=()=>{
+ const a=alphabet[mode],j=idx[i];ws[j]=a[(a.indexOf(ws[j])+1)%a.length];pause();if(done){round--;done=false}lanes();$('lanes').querySelectorAll('button')[i].focus({preventScroll:true})});
+ $('sum').textContent='Total = '+total(products.slice(0,round*n));
+ $('step').textContent=done?'Restart':'Step';
+ $('trace').textContent=done?'Complete · '+round+' × BNSUM'+n+(n===8?' after one BNSTORE.':' with no weight buffer.'):
+ !loaded?'Next · BNSTORE loads '+width+' weights. The first eight lanes are previewed above.':
+ 'Next · BNSUM'+n+' uses weights '+(offset+1)+'–'+(offset+n)+' of '+width+'. The total tracks completed sums.';
+}
+function advance(){
+ const add=loaded&&!done;
+ if(done)rewind();else if(!loaded)loaded=true;else if(++round*count()===width){done=true;pause()}
+ lanes();
+ if(add&&moving())$('sum').animate([{transform:'translateY(-4px)',color:'#164fe2'},{transform:'translateY(0)'}],{duration:530});
+}
+choices('variants',['BNRV4','8','16','32'],0,i=>{width=4<<i;reset()});
+choices('weights',['Binary','Ternary','2-bit'],1,i=>{mode=i;reset()});
+$('reset').onclick=reset;$('step').onclick=()=>{pause();advance()};$('run').onclick=()=>{
+ if(timer)return pause();if(done)rewind();lanes();$('run').textContent='Pause';timer=setInterval(advance,1050)
+};reset();
+// MiCoPro Fig. 9a and Table XIV. No interpolated accuracy or cycle estimates.
+const mixed=[[8,7,6,7,4,4,8],[8,4,8,4,6,8,8]],uniform=[Array(7).fill(8),Array(7).fill(8)];
+let scheme=mixed.map(x=>x.slice()),layer=1;
+const choosePreset=choices('preset',['Uniform 8-bit','Paper result'],1,i=>{scheme=(i?mixed:uniform).map(x=>x.slice());drawBits()});
+$('bars').innerHTML=list(7,i=>'<button><b><i></i><i></i></b>L'+(i+1)+'</button>').join('');
+function drawBits(){
+ const [w,a]=scheme;
+ [...$('bars').children].forEach((b,i)=>{
+ b.setAttribute('aria-pressed',i===layer);b.setAttribute('aria-label','Layer '+(i+1)+', W'+w[i]+' A'+a[i]);
+ b.querySelectorAll('i').forEach((bar,k)=>{bar.dataset.val=scheme[k][i];bar.style.height=scheme[k][i]*12+'%'});
+ b.onclick=()=>{layer=i;drawBits()}});
+ $('layerName').textContent=(layer<4?'Conv ':'Linear ')+(layer<4?layer+1:layer-3);
+ $('budget').textContent='Layer cost · '+(w[layer]*a[layer])+' BOPs/MAC';
+ $('qw').value=w[layer];$('qa').value=a[layer];$('ow').textContent=w[layer]+' bits';$('oa').textContent=a[layer]+' bits';
+ let i=[uniform,mixed].findIndex(s=>String(s)===String(scheme));choosePreset(i);
+ $('mNote').textContent=i===-1?'Custom allocation. The cost per multiply–accumulate is weight bits × activation bits. Accuracy and cycles require evaluation.':
+ 'BitFusion · CIFAR-10 · '+(i?'3.73M cycles and 82.49% accuracy. This allocation uses 59.6% of the baseline cycles.':'6.26M cycles and 82.97% accuracy for the 8-bit baseline.');
+}
+['qw','qa'].forEach((id,i)=>$(id).oninput=()=>{scheme[i][layer]=+$(id).value;drawBits()});drawBits();
+
+// Fixed teaching data, independent of the recorded DSE experiments.
+const points=[[30,85],[80,31],[67,42],[43,58],[56,76],[90,65],[36,72],[72,63],[54,49],[62,90],[22,78],[83,22],[32,55],[49,44],[57,32],[41,48],[75,24],[18,68],[64,26],[87,16],[27,58],[34,42],[50,37],[45,31],[19,60],[71,19],[29,46],[52,27],[39,35],[60,22]];
+let selected=3,auto,previousN=22;
+function stopDse(){clearInterval(auto);auto=null;$('playDse').textContent='Replay search'}
+function scatter(){
+ const n=+$('n').value,pts=points.slice(0,n);if(selected>=n)selected=n-1;
+ const dominates=(a,b)=>a[0]<=b[0]&&a[1]<=b[1]&&a!==b;
+ const front=pts.filter(p=>!pts.some(q=>dominates(q,p))).sort((a,b)=>a[0]-b[0]);
+ const blockers=pts.filter(q=>dominates(q,pts[selected]));
+ const x=p=>50+4.25*p[0],y=p=>265-p[1]*2.5;
+ $('scatter').innerHTML='<svg viewBox="0 0 500 318" aria-label="Normalized area versus energy, lower is better. Blue points form the frontier.">'+
+ [0,25,50,75,100].map(v=>'<path d="M50 '+(265-v*2.5)+'h425M'+(50+v*4.25)+' 15v250" stroke="#e1e8f3" fill="none"/><text x="'+(50+v*4.25)+'" y="284" text-anchor="middle">'+v+'</text><text x="41" y="'+(270-v*2.5)+'" text-anchor="end">'+v+'</text>').join('')+
+ '<text x="260" y="309" text-anchor="middle">Energy index</text><text transform="translate(13,140) rotate(-90)" text-anchor="middle">Area index</text>'+
+ '<polyline fill="none" stroke="#2053e3" stroke-width="2" points="'+front.map(p=>x(p)+','+y(p)).join(' ')+'"/>'+
+ pts.map((p,i)=>'<g role="button" tabindex="0" aria-label="Energy '+p[0]+', area '+p[1]+'" transform="translate('+x(p)+' '+y(p)+')"><circle r="12" fill="transparent" stroke="'+(i===selected?'#101d33':'none')+'" stroke-width="2"/><circle r="6" fill="'+(blockers.includes(p)?'#d56220':front.includes(p)?'#174ede':'#9baec6')+'"/></g>').join('')+'</svg>';
+ $('count').textContent=n+' / 30';
+ $('dInfo').textContent='Energy '+pts[selected][0]+' · Area '+pts[selected][1]+' · '+(blockers.length?blockers.length+' better '+(blockers.length===1?'design':'designs')+' in orange.':'On the frontier. ')+ ' '+front.length+' of '+n+' designs are Pareto optimal.';
+ const nodes=()=>$('scatter').querySelectorAll('g');
+ if(n>previousN&&moving()){
+   nodes()[n-1].lastElementChild.animate([{r:'14px',fill:'#ec8a35'},{r:'6px'}],{duration:410});
+ }
+ previousN=n;
+ nodes().forEach((g,i)=>{g.onclick=()=>{stopDse();selected=i;scatter()};g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();g.onclick();nodes()[i].focus()}}})
+}
+$('n').oninput=()=>{stopDse();selected=+$('n').value-1;scatter()};
+$('playDse').onclick=()=>{if(auto)return stopDse();$('n').value=10;selected=9;scatter();$('playDse').textContent='Stop replay';auto=setInterval(()=>{$('n').value=+$('n').value+1;selected++;scatter();if(selected===29)stopDse()},450)};scatter();
+// MiCoPro Tables X and XV. Ratios computed from displayed cycles.
+choices('view',['CNN4 results','Kernel profiles'],0,i=>{$('network').hidden=!!i;$('kernel').hidden=!i});
+const cpus=['Tiny','Small','High'];
+function network(i){
+ const old=[...$('netchart').querySelectorAll('.track b')].map(b=>b.style.width);
+ const [base,bops,hap,acc,err,full]=[[68,63,54.7,78.24,20.47,4.78],[64.4,60,55.1,78.75,19.66,3.24],[41.8,40.2,32.7,78.76,23.31,3.59]][i];
+ $('netchart').innerHTML=[base,bops,hap].map((v,k)=>'<div class="toolbar">'+['8-bit baseline','BOPs search','Hardware-aware'][k]+'<small>'+v.toFixed(1)+'M · '+[78.93,78.95,acc][k].toFixed(2)+'% acc.</small></div><div class="track"><b style="width:'+v/base*100+'%;background:'+(k===2?'var(--blue)':'#98acc6')+'"></b></div>').join('');
+ if(moving())$('netchart').querySelectorAll('.track b').forEach((b,j)=>b.animate([{width:old[j]||'0%'},{width:b.style.width}],{duration:600,easing:'ease-out'}));
+ $('netInfo').textContent='RTL simulation · '+(100-100*hap/base).toFixed(1)+'% fewer cycles than 8-bit with a '+(78.93-acc).toFixed(2)+' percentage point accuracy loss. On '+cpus[i]+', latency prediction error (MAPE) falls from '+err+'% to '+full+'% with full features. Tables X and XV.';
+}
+choices('cpu',cpus,2,network);network(2);
+let cpu='small',pair='2,8';
+const shapes=Object.keys(profiles.small).filter(s=>Object.values(profiles).every(f=>Object.keys(f[s]||{}).length===16));
+$('shape').innerHTML=shapes.map(s=>'<option>'+s+'</option>').join('');
+const compact=v=>v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e4?(v/1e3).toFixed(1)+'k':v;
+function heat(){
+ const s=$('shape').value,data=profiles[cpu][s],bits=[8,4,2,1],vals=Object.values(data),min=Math.min(...vals),max=Math.max(...vals);
+ $('heat').innerHTML='<span>Cycles</span>'+bits.map(a=>'<span>A'+a+'</span>').join('')+bits.map(w=>'<span>W'+w+'</span>'+bits.map(a=>{
+ const k=w+','+a,v=data[k],u=(v-min)/(max-min);
+ return '<button data-key="'+k+'" aria-pressed="'+(k===pair)+'" aria-label="W'+w+' A'+a+', '+v+' cycles" style="background:rgba(24,73,209,'+(.08+.92*u)+');color:'+(u>.55?'white':'#0b1b38')+'">'+compact(v)+'</button>'
+ }).join('')).join('');
+ const [w,a]=pair.split(','),cost=s.split(' × ').reduce((p,c)=>p*c,w*a);
+ $('kinfo').innerHTML='W'+w+'A'+a+' · '+cost.toLocaleString('en-US')+' BOPs · '+data[pair].toLocaleString('en-US')+' cycles. Darker cells take more cycles. <a href="https://github.com/HKUSTGZ-MICS-LYU/MiCo-python/blob/7cf7acb6a898590d173a153497ec6e0d35564486/benchmark_results/mico_'+cpu+'_matmul_zoo.csv">MiCo kernel data</a>';
+ [...$('heat').querySelectorAll('button')].forEach((b,i)=>b.onclick=()=>{pair=b.dataset.key;heat();$('heat').querySelectorAll('button')[i].focus({preventScroll:true})});
+}
+choices('kcpu',['Cacheless','Small','High'],1,i=>{cpu=['cacheless','small','high'][i];heat()});
+$('shape').onchange=heat;heat();
+// Reveal only once. The document remains visible without motion support.
+const reveal=new IntersectionObserver((entries,observer)=>{
+ for(const e of entries)if(e.isIntersecting){
+   const node=e.target;observer.unobserve(node);
+   if(!moving())continue;
+   node.animate([{opacity:.35,transform:'translateY(20px)'},{opacity:1,transform:'none'}],{duration:550,easing:'cubic-bezier(.2,.8,.3,1)'});
+   if(node.closest('#precision')&&node.matches('.lab'))wave($('matrix').children);
+   if(node.closest('#bnrv')&&node.matches('.lab'))lanes();
+   if(node.closest('#mico')&&node.matches('.lab'))node.querySelectorAll('#bars i').forEach((b,i)=>b.animate([{height:'0%'},{height:b.style.height}],{duration:490,delay:i*30,fill:'backwards',easing:'ease-out'}));
+ }
+},{threshold:.13});
+document.querySelectorAll('.copy,.lab,.ending .wrap,.papers').forEach(el=>reveal.observe(el));
+
+</script>
+</body></html>
